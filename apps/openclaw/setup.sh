@@ -1,7 +1,8 @@
-# Proxies in front of the gateway: Zoraxy, the central Traefik (VIP and nodes), and the VM's own
+# Proxies in front of the gateway: Zoraxy, the central Traefik (virtual IPs .8 on LAN/infra/backend,
+# the two nodes) and the VM's own
 # Traefik (a container on the "qsync" Docker network, whose range is read from this VM).
 SUBNET=$(docker network inspect qsync 2>/dev/null | grep -o '"Subnet": *"[0-9.]*/[0-9]*"' | grep -o '[0-9.]*/[0-9]*' | head -1)
-TRUSTED="10.128.101.101,10.128.101.253,10.128.101.113,10.128.101.114${SUBNET:+,$SUBNET}"
+TRUSTED="10.128.101.101,10.128.15.8,10.128.101.8,10.128.100.8,10.128.101.113,10.128.101.114,10.128.15.113,10.128.15.114${SUBNET:+,$SUBNET}"
 
 # Create or update openclaw.json (runs again on every Retry, so existing installs get fixed too).
 $COMPOSE run --rm --no-deps -T -u 0 -e TRUSTED="$TRUSTED" --entrypoint node openclaw -e '
